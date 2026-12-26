@@ -3,6 +3,9 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+val ciKeystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
+val ciSigningEnabled = !ciKeystorePath.isNullOrBlank()
+
 android {
     namespace = "com.aghabanafshi.vertube"
     compileSdk = 35
@@ -20,13 +23,30 @@ android {
         buildConfig = true
     }
 
+    signingConfigs {
+        if (ciSigningEnabled) {
+            create("ci") {
+                storeFile = file(ciKeystorePath!!)
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         debug {
+            if (ciSigningEnabled) {
+                signingConfig = signingConfigs.getByName("ci")
+            }
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
             isDebuggable = true
         }
         release {
+            if (ciSigningEnabled) {
+                signingConfig = signingConfigs.getByName("ci")
+            }
             isMinifyEnabled = false
         }
     }
