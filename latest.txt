@@ -1,0 +1,4 @@
+versionCode=2
+versionName=1.1.0
+apkUrl=https://github.com/AghaBanafshi-2/VerTube-Android/releases/latest/download/VerTube.apk
+changelog=اضافه شدن سیستم آپدیت خودکار، نمایش پیشرفت دانلود و بهبودهای برنامه
