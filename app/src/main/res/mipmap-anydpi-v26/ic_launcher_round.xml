@@ -4,6 +4,6 @@
     <foreground>
         <bitmap
             android:gravity="center"
-            android:src="@drawable/vertube_logo" />
+            android:src="@drawable/vertube_logo_inset" />
     </foreground>
 </adaptive-icon>
