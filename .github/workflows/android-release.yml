@@ -61,7 +61,7 @@ jobs:
               "apkUrl=https://github.com/AghaBanafshi-2/VerTube-Android/releases/latest/download/VerTube.apk",
               "changelog=اضافه شدن سیستم آپدیت خودکار، نمایش پیشرفت دانلود و بهبودهای برنامه",
               ""
-            ].join("\\n");
+            ].join("\n");
             const encoded = Buffer.from(content).toString("base64");
             let sha;
             try {
