@@ -26,13 +26,17 @@ jobs:
         with:
           gradle-version: "8.7"
       - name: Prepare persistent signing key
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
         shell: bash
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          mkdir -p "$RUNNER_TEMP/vertube-signing"
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/vertube-signing/vertube.jks"
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            mkdir -p "$RUNNER_TEMP/vertube-signing"
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/vertube-signing/vertube.jks"
+            echo "Persistent signing key loaded."
+          else
+            echo "Signing secrets are not configured; Gradle will use its temporary debug key."
+          fi
       - name: Build debug APK
         env:
           ANDROID_KEYSTORE_PATH: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && format('{0}/vertube-signing/vertube.jks', runner.temp) || '' }}
