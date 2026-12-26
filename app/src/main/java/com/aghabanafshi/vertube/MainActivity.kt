@@ -171,10 +171,11 @@ class MainActivity : Activity() {
         checkForUpdate()
     }
 
+    @Suppress("DEPRECATION")
     private fun registerDownloadReceiver() {
         val filter = IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE)
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(downloadReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
-        else @Suppress("DEPRECATION") registerReceiver(downloadReceiver, filter)
+        else registerReceiver(downloadReceiver, filter)
     }
 
     private fun checkForUpdate() {
@@ -254,11 +255,13 @@ class MainActivity : Activity() {
 
     private fun installDownloadedApk(uri: Uri) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
-            Toast.makeText(this, "اجازه نصب برای VerTube را فعال کنید و دوباره روی فایل آپدیت بزنید.", Toast.LENGTH_LONG).show()
+            updatePrefs.edit().putString("pending_install_uri", uri.toString()).apply()
+            Toast.makeText(this, "برای نصب آپدیت، اجازه نصب از این منبع را فعال کنید.", Toast.LENGTH_LONG).show()
             startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
             return
         }
         try {
+            updatePrefs.edit().remove("pending_install_uri").apply()
             val intent = Intent(Intent.ACTION_VIEW).apply {
                 setDataAndType(uri, "application/vnd.android.package-archive")
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -266,6 +269,14 @@ class MainActivity : Activity() {
             startActivity(intent)
         } catch (_: Exception) {
             Toast.makeText(this, "بازکردن نصب‌کننده اندروید ممکن نشد.", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val pending = updatePrefs.getString("pending_install_uri", null) ?: return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || packageManager.canRequestPackageInstalls()) {
+            installDownloadedApk(Uri.parse(pending))
         }
     }
 
