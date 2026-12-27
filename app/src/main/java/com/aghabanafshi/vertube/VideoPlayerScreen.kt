@@ -3,9 +3,11 @@ package com.aghabanafshi.vertube
 import android.view.ViewGroup
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -51,9 +53,12 @@ fun VideoPlayerScreen(video: VideoItem, onBack: () -> Unit) {
     }
     BackHandler(onBack = onBack)
 
-    Column(Modifier.fillMaxSize().background(Color(0xFF090A0D))) {
+    Column(Modifier.fillMaxSize().background(Color.Black)) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
+                .clip(RoundedCornerShape(22.dp)).background(Color(0xD91C1C1E))
+                .border(0.7.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(22.dp))
+                .padding(horizontal = 4.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) {
@@ -81,10 +86,13 @@ fun VideoPlayerScreen(video: VideoItem, onBack: () -> Unit) {
                 }
             },
             update = { it.player = player },
-            modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black)
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).shadow(18.dp, RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp)).aspectRatio(16f / 9f).background(Color.Black)
         )
         Column(
-            Modifier.fillMaxWidth().padding(18.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 18.dp)
+                .clip(RoundedCornerShape(22.dp)).background(Color(0xD91C1C1E))
+                .border(0.7.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(22.dp))
+                .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(video.title, color = Color.White, style = MaterialTheme.typography.titleLarge)
