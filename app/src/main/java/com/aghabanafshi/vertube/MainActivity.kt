@@ -27,6 +27,8 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -48,6 +50,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -72,20 +75,34 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import java.util.Locale
 
-private val AppBackground = Color(0xFF0B0D12)
-private val Panel = Color(0xFF151922)
-private val Muted = Color(0xFF9298A6)
+private val AppBackground = Color(0xFF000000)
+private val Panel = Color(0xFF1C1C1E)
+private val PanelGlass = Color(0xD91C1C1E)
+private val Muted = Color(0xFF8E8E93)
 private val Accent = Color(0xFF0A84FF)
+private val Hairline = Color.White.copy(alpha = 0.10f)
+private val CardShape = RoundedCornerShape(20.dp)
 
 class MainActivity : ComponentActivity() {
     private val videoViewModel: VideoViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = android.graphics.Color.rgb(11, 13, 18)
-        window.navigationBarColor = android.graphics.Color.rgb(11, 13, 18)
+        window.statusBarColor = android.graphics.Color.BLACK
+        window.navigationBarColor = android.graphics.Color.BLACK
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            window.isNavigationBarContrastEnforced = false
+            window.isStatusBarContrastEnforced = false
+        }
         setContent {
-            MaterialTheme {
+            MaterialTheme(
+                colorScheme = darkColorScheme(
+                    primary = Accent, secondary = Color(0xFF5AC8FA),
+                    tertiary = Color(0xFFBF5AF2), background = AppBackground,
+                    surface = Panel, onPrimary = Color.White,
+                    onBackground = Color.White, onSurface = Color.White
+                )
+            ) {
                 val state by videoViewModel.state.collectAsState()
                 VerTubeApp(state = state, onRefresh = videoViewModel::refresh)
             }
@@ -160,7 +177,12 @@ private fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         item {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
+                    .background(PanelGlass).border(0.7.dp, Hairline, RoundedCornerShape(22.dp))
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Column(Modifier.weight(1f)) {
                     Text("VerTube", color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                     Text("ویدیوهایی برای دیدن", color = Muted, style = MaterialTheme.typography.bodySmall)
@@ -213,8 +235,8 @@ private fun CategoryChip(title: String, selected: Boolean, onClick: () -> Unit) 
     Surface(
         modifier = Modifier.clickable(onClick = onClick),
         shape = RoundedCornerShape(24.dp),
-        color = if (selected) Accent.copy(alpha = 0.18f) else Panel,
-        border = if (selected) BorderStroke(1.dp, Accent.copy(alpha = 0.55f)) else null
+        color = if (selected) Accent.copy(alpha = 0.20f) else PanelGlass,
+        border = BorderStroke(0.7.dp, if (selected) Accent.copy(alpha = 0.62f) else Hairline)
     ) {
         Text(title, Modifier.padding(horizontal = 16.dp, vertical = 9.dp), color = if (selected) Color.White else Muted, style = MaterialTheme.typography.labelLarge)
     }
@@ -223,7 +245,9 @@ private fun CategoryChip(title: String, selected: Boolean, onClick: () -> Unit) 
 @Composable
 private fun FeaturedVideoCard(video: VideoItem, onOpenVideo: (VideoItem) -> Unit) {
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Panel).clickable { onOpenVideo(video) }
+        Modifier.fillMaxWidth().shadow(10.dp, CardShape).clip(CardShape)
+            .background(Panel).border(0.7.dp, Hairline, CardShape)
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onOpenVideo(video) }
     ) {
         Box {
             AsyncImage(video.thumbnail, contentDescription = video.title, modifier = Modifier.fillMaxWidth().height(205.dp), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
@@ -244,14 +268,16 @@ private fun FeaturedVideoCard(video: VideoItem, onOpenVideo: (VideoItem) -> Unit
 @Composable
 private fun VideoRow(video: VideoItem, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Panel).clickable(onClick = onClick).padding(9.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(PanelGlass)
+            .border(0.7.dp, Hairline, RoundedCornerShape(18.dp))
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick).padding(9.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Box {
             AsyncImage(
                 video.thumbnail,
                 contentDescription = video.title,
-                modifier = Modifier.size(width = 132.dp, height = 88.dp).clip(RoundedCornerShape(11.dp)),
+                modifier = Modifier.size(width = 132.dp, height = 88.dp).clip(RoundedCornerShape(14.dp)),
                 contentScale = androidx.compose.ui.layout.ContentScale.Crop
             )
             if (video.duration > 0) {
@@ -314,7 +340,9 @@ private fun ProfileScreen() {
         item { Text("پروفایل من", color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold) }
         item {
             Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Panel).padding(22.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(
+                    androidx.compose.ui.graphics.Brush.radialGradient(listOf(Accent.copy(alpha = 0.18f), Panel, AppBackground), radius = 620f)
+                ).border(0.7.dp, Hairline, RoundedCornerShape(26.dp)).padding(22.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -333,7 +361,8 @@ private fun ProfileScreen() {
 @Composable
 private fun ProfileOption(icon: ImageVector, title: String, subtitle: String) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Panel).padding(16.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(PanelGlass)
+            .border(0.7.dp, Hairline, RoundedCornerShape(18.dp)).padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
@@ -408,10 +437,10 @@ private fun FloatingBottomNavigation(selected: MainTab, onSelect: (MainTab) -> U
         Triple(MainTab.PROFILE, Icons.Rounded.AccountCircle, "من")
     )
     Row(
-        modifier.width(520.dp).fillMaxWidth(0.94f).height(64.dp)
+        modifier.fillMaxWidth(0.94f).widthIn(max = 520.dp).height(64.dp)
             .shadow(18.dp, RoundedCornerShape(32.dp)).clip(RoundedCornerShape(32.dp))
-            .background(Color(0xD91C1C1E))
-            .border(0.7.dp, Color.White.copy(alpha = 0.13f), RoundedCornerShape(32.dp))
+            .background(PanelGlass)
+            .border(0.7.dp, Color.White.copy(alpha = 0.15f), RoundedCornerShape(32.dp))
             .padding(horizontal = 8.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -422,12 +451,12 @@ private fun FloatingBottomNavigation(selected: MainTab, onSelect: (MainTab) -> U
             Column(
                 Modifier.weight(1f).fillMaxSize().clip(RoundedCornerShape(26.dp))
                     .background(if (active) Accent.copy(alpha = 0.16f) else Color.Transparent)
-                    .clickable { onSelect(tab) }.padding(vertical = 5.dp),
+                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onSelect(tab) }.padding(vertical = 5.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
                 Icon(icon, contentDescription = label, tint = if (active) Accent else Color(0xFF8E8E93), modifier = Modifier.size(22.dp).scale(scale))
-                Text(label, color = if (active) Accent else Color(0xFF8E8E93), style = MaterialTheme.typography.labelSmall, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium)
+                Text(label, color = if (active) Accent else Muted, style = MaterialTheme.typography.labelSmall, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium)
             }
         }
     }
