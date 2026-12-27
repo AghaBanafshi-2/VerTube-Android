@@ -283,12 +283,13 @@ private fun ShortsScreen(videos: List<VideoItem>, onOpenVideo: (VideoItem) -> Un
     VerticalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
         val video = videos[page]
         Box(Modifier.fillMaxSize().background(Color.Black)) {
-            AsyncImage(video.thumbnail, contentDescription = video.title, modifier = Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+            ShortVideoPlayer(video = video, isActive = page == pagerState.currentPage)
             Box(
-                Modifier.align(Alignment.Center).size(66.dp).clip(CircleShape).background(Color(0x99000000)).clickable { onOpenVideo(video) },
+                Modifier.align(Alignment.Center).size(66.dp).clip(CircleShape)
+                    .background(Color(0x33000000)).clickable { onOpenVideo(video) },
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Rounded.PlayArrow, contentDescription = "پخش شورتز", tint = Color.White, modifier = Modifier.size(42.dp))
+                Icon(Icons.Rounded.PlayArrow, contentDescription = "باز کردن پخش‌کننده", tint = Color.White, modifier = Modifier.size(42.dp))
             }
             Column(
                 Modifier.align(Alignment.BottomStart).fillMaxWidth().background(Color(0x99000000))
