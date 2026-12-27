@@ -97,3 +97,41 @@ fun VideoPlayerScreen(video: VideoItem, onBack: () -> Unit) {
         }
     }
 }
+
+@Composable
+fun ShortVideoPlayer(video: VideoItem, isActive: Boolean) {
+    val context = LocalContext.current
+    val player = remember(video.id) {
+        ExoPlayer.Builder(context).build().apply {
+            setMediaItem(MediaItem.fromUri(video.videoUrl))
+            repeatMode = Player.REPEAT_MODE_ONE
+            prepare()
+        }
+    }
+
+    androidx.compose.runtime.LaunchedEffect(isActive) {
+        player.playWhenReady = isActive
+        if (isActive && player.playbackState == Player.STATE_IDLE) player.prepare()
+    }
+
+    DisposableEffect(player) {
+        onDispose {
+            player.playWhenReady = false
+            player.release()
+        }
+    }
+
+    AndroidView(
+        factory = {
+            PlayerView(it).apply {
+                layoutParams = ViewGroup.LayoutParams(-1, -1)
+                this.player = player
+                useController = false
+                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
+            }
+        },
+        update = { it.player = player },
+        modifier = Modifier.fillMaxSize()
+    )
+}
