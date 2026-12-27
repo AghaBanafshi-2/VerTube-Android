@@ -1,4 +1,0 @@
-versionCode=1
-versionName=1.0.0
-apkUrl=https://github.com/AghaBanafshi-2/VerTube-Android/releases/latest/download/VerTube.apk
-changelog=نسخه فعلی
